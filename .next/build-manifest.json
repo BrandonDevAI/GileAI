@@ -1,0 +1,21 @@
+{
+  "polyfillFiles": [
+    "static/chunks/polyfills-42372ed130431b0a.js"
+  ],
+  "devFiles": [],
+  "lowPriorityFiles": [
+    "static/vQT2M3n9hCm8MX-SAwcqc/_buildManifest.js",
+    "static/vQT2M3n9hCm8MX-SAwcqc/_ssgManifest.js"
+  ],
+  "rootMainFiles": [
+    "static/chunks/webpack-62a2633034667924.js",
+    "static/chunks/4bd1b696-096d35a2bd1da3af.js",
+    "static/chunks/9da6db1e-6b131f4c35858f2f.js",
+    "static/chunks/928-4c6b95440031b8fb.js",
+    "static/chunks/main-app-ca62408131915471.js"
+  ],
+  "rootMainFilesTree": {},
+  "pages": {
+    "/_app": []
+  }
+}

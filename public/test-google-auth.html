@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="wgu-8h2mSOcFTeqigEGhTiQGiof0giRvsq38E65b-k4" />
+    <title>Test Google OAuth - GileAI</title>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+        }
+        .status {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        button {
+            background: #4285f4;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #357ae8;
+        }
+        #google-button {
+            margin: 20px 0;
+        }
+        pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Test de Google OAuth</h1>
+        <p>Esta página te ayudará a diagnosticar problemas con Google OAuth.</p>
+
+        <h2>1. Verificación del Client ID</h2>
+        <div id="client-id-status" class="status info">
+            Verificando...
+        </div>
+
+        <h2>2. Verificación del SDK de Google</h2>
+        <div id="sdk-status" class="status info">
+            Cargando...
+        </div>
+
+        <h2>3. Test de Autenticación</h2>
+        <div id="google-button"></div>
+        <button onclick="testGoogleAuth()">Probar Google Sign-In</button>
+
+        <h2>4. Resultado</h2>
+        <div id="result" class="status info">
+            Esperando prueba...
+        </div>
+
+        <h2>5. Datos del Usuario (si funciona)</h2>
+        <pre id="user-data">Ninguno</pre>
+
+        <h2>📋 Instrucciones</h2>
+        <ol>
+            <li>Verifica que el Client ID esté configurado correctamente</li>
+            <li>Asegúrate de que el SDK de Google se haya cargado</li>
+            <li>Click en "Probar Google Sign-In"</li>
+            <li>Selecciona tu cuenta de Google</li>
+            <li>Revisa el resultado</li>
+        </ol>
+
+        <h2>⚙️ Configuración Actual</h2>
+        <pre id="config">Cargando...</pre>
+    </div>
+
+    <script>
+        // Reemplaza esto con tu Client ID
+        const CLIENT_ID = '1081771001437-8prfhi5800mht15hkh5rnakt3fb7ksp6.apps.googleusercontent.com';
+
+        // Verificar Client ID
+        function checkClientId() {
+            const statusDiv = document.getElementById('client-id-status');
+            if (CLIENT_ID && CLIENT_ID.includes('.apps.googleusercontent.com')) {
+                statusDiv.className = 'status success';
+                statusDiv.textContent = '✅ Client ID configurado: ' + CLIENT_ID;
+            } else {
+                statusDiv.className = 'status error';
+                statusDiv.textContent = '❌ Client ID no configurado o inválido';
+            }
+        }
+
+        // Verificar SDK de Google
+        function checkGoogleSDK() {
+            const statusDiv = document.getElementById('sdk-status');
+            if (window.google && window.google.accounts) {
+                statusDiv.className = 'status success';
+                statusDiv.textContent = '✅ SDK de Google cargado correctamente';
+                initializeGoogle();
+            } else {
+                statusDiv.className = 'status error';
+                statusDiv.textContent = '❌ SDK de Google no se pudo cargar';
+            }
+        }
+
+        // Inicializar Google Sign-In
+        function initializeGoogle() {
+            try {
+                google.accounts.id.initialize({
+                    client_id: CLIENT_ID,
+                    callback: handleCredentialResponse
+                });
+
+                // Renderizar botón oficial de Google
+                google.accounts.id.renderButton(
+                    document.getElementById('google-button'),
+                    { 
+                        theme: 'outline', 
+                        size: 'large',
+                        text: 'signin_with',
+                        width: 300
+                    }
+                );
+            } catch (error) {
+                console.error('Error al inicializar Google:', error);
+            }
+        }
+
+        // Manejar respuesta de Google
+        function handleCredentialResponse(response) {
+            const resultDiv = document.getElementById('result');
+            const userDataDiv = document.getElementById('user-data');
+
+            try {
+                // Decodificar el JWT
+                const payload = JSON.parse(atob(response.credential.split('.')[1]));
+                
+                resultDiv.className = 'status success';
+                resultDiv.textContent = '✅ ¡Autenticación exitosa!';
+                
+                userDataDiv.textContent = JSON.stringify(payload, null, 2);
+
+                console.log('Usuario autenticado:', payload);
+            } catch (error) {
+                resultDiv.className = 'status error';
+                resultDiv.textContent = '❌ Error al procesar la respuesta: ' + error.message;
+                console.error('Error:', error);
+            }
+        }
+
+        // Test manual
+        function testGoogleAuth() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = 'status info';
+            resultDiv.textContent = '⏳ Abriendo popup de Google...';
+
+            try {
+                google.accounts.id.prompt((notification) => {
+                    if (notification.isNotDisplayed()) {
+                        resultDiv.className = 'status error';
+                        resultDiv.textContent = '❌ Popup no se pudo mostrar: ' + notification.getNotDisplayedReason();
+                    } else if (notification.isSkippedMoment()) {
+                        resultDiv.className = 'status error';
+                        resultDiv.textContent = '❌ Usuario cerró el popup';
+                    }
+                });
+            } catch (error) {
+                resultDiv.className = 'status error';
+                resultDiv.textContent = '❌ Error: ' + error.message;
+            }
+        }
+
+        // Mostrar configuración
+        function showConfig() {
+            const configDiv = document.getElementById('config');
+            const config = {
+                'Client ID': CLIENT_ID,
+                'URL actual': window.location.href,
+                'User Agent': navigator.userAgent,
+                'Cookies habilitadas': navigator.cookieEnabled,
+                'Google SDK': window.google ? 'Cargado' : 'No cargado'
+            };
+            configDiv.textContent = JSON.stringify(config, null, 2);
+        }
+
+        // Ejecutar verificaciones cuando la página cargue
+        window.addEventListener('load', () => {
+            checkClientId();
+            showConfig();
+            
+            // Esperar a que el SDK de Google se cargue
+            setTimeout(checkGoogleSDK, 1000);
+        });
+    </script>
+</body>
+</html>

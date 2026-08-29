@@ -1,0 +1,59 @@
+// Schema de Prisma para GileAI
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  password      String?  // Opcional para OAuth
+  coins         Int      @default(5) // Monedas disponibles
+  isPremium     Boolean  @default(false)
+  premiumUntil  DateTime?
+  emailVerified Boolean  @default(false)
+  provider      String?  // 'google' o 'email'
+  providerId    String?  // ID del proveedor OAuth
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Historial de frases generadas
+  generations   Generation[]
+}
+
+// Tabla para códigos de verificación de email
+model EmailVerification {
+  id        String   @id @default(cuid())
+  email     String
+  code      String   // Código de 6 dígitos
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
+}
+
+model Generation {
+  id        String   @id @default(cuid())
+  userId    String?  // Puede ser null para usuarios anónimos
+  phrase    String
+  context   String?
+  intensity Int      @default(50)
+  createdAt DateTime @default(now())
+
+  user      User?    @relation(fields: [userId], references: [id])
+}
+
+// Tabla para trackear sesiones anónimas
+model AnonymousSession {
+  id        String   @id @default(cuid())
+  sessionId String   @unique // Cookie/localStorage ID
+  coins     Int      @default(5)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
